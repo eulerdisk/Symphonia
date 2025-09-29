@@ -7,7 +7,7 @@
 
 //! The `units` module provides definitions for common units.
 
-use std::fmt;
+use core::fmt;
 
 /// A `TimeStamp` represents an instantenous instant in time since the start of a stream. One
 /// `TimeStamp` "tick" is equivalent to the stream's `TimeBase` in seconds.
@@ -100,8 +100,7 @@ impl From<f32> for Time {
     fn from(seconds: f32) -> Self {
         if seconds >= 0.0 {
             Time::new(seconds.trunc() as u64, f64::from(seconds.fract()))
-        }
-        else {
+        } else {
             Time::new(0, 0.0)
         }
     }
@@ -111,22 +110,21 @@ impl From<f64> for Time {
     fn from(seconds: f64) -> Self {
         if seconds >= 0.0 {
             Time::new(seconds.trunc() as u64, seconds.fract())
-        }
-        else {
+        } else {
             Time::new(0, 0.0)
         }
     }
 }
 
-impl From<std::time::Duration> for Time {
-    fn from(duration: std::time::Duration) -> Self {
+impl From<core::time::Duration> for Time {
+    fn from(duration: core::time::Duration) -> Self {
         Time::new(duration.as_secs(), f64::from(duration.subsec_nanos()) / 1_000_000_000.0)
     }
 }
 
-impl From<Time> for std::time::Duration {
+impl From<Time> for core::time::Duration {
     fn from(time: Time) -> Self {
-        std::time::Duration::new(time.seconds, (1_000_000_000.0 * time.frac) as u32)
+        core::time::Duration::new(time.seconds, (1_000_000_000.0 * time.frac) as u32)
     }
 }
 
@@ -171,8 +169,7 @@ impl TimeBase {
             let seconds = (dividend as f64) / f64::from(self.denom);
 
             Time::new(seconds.trunc() as u64, seconds.fract())
-        }
-        else {
+        } else {
             // If the dividend requires more than 52 bits, calculate the integer portion using
             // integer arithmetic, then calculate the fractional part separately.
             let quotient = dividend / u128::from(self.denom);
@@ -216,8 +213,7 @@ impl TimeBase {
 
             // Add the upper and lower halves.
             ((uk as u64) << 48).wrapping_add(ul as u64)
-        }
-        else {
+        } else {
             ((product as f64) * k) as u64
         };
 
@@ -243,7 +239,7 @@ impl fmt::Display for TimeBase {
 #[cfg(test)]
 mod tests {
     use super::{Time, TimeBase};
-    use std::time::Duration;
+    use core::time::Duration;
 
     #[test]
     fn verify_timebase() {

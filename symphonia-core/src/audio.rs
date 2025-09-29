@@ -8,11 +8,13 @@
 //! The `audio` module provides primitives for working with multi-channel audio buffers of varying
 //! sample formats.
 
-use std::borrow::Cow;
-use std::fmt;
-use std::marker::PhantomData;
-use std::mem;
-use std::vec::Vec;
+use alloc::borrow::Cow;
+use alloc::boxed::Box;
+use alloc::vec;
+use alloc::vec::Vec;
+use core::fmt;
+use core::marker::PhantomData;
+use core::mem;
 
 use arrayvec::ArrayVec;
 use bitflags::bitflags;
@@ -102,8 +104,7 @@ impl Iterator for ChannelsIter {
             let channel = Channels::from_bits_truncate(1 << self.channels.bits.trailing_zeros());
             self.channels ^= channel;
             Some(channel)
-        }
-        else {
+        } else {
             None
         }
     }
@@ -198,8 +199,7 @@ impl<'a, S: Sample> AudioPlanes<'a, S> {
 
         if n_planes <= AUDIO_PLANES_STORAGE_STACK_LIMIT {
             AudioPlanes { planes: AudioPlaneStorage::Stack(ArrayVec::new()) }
-        }
-        else {
+        } else {
             AudioPlanes { planes: AudioPlaneStorage::Heap(Vec::with_capacity(n_planes)) }
         }
     }
@@ -245,8 +245,7 @@ impl<'a, S: Sample> AudioPlanesMut<'a, S> {
 
         if n_planes <= AUDIO_PLANES_STORAGE_STACK_LIMIT {
             AudioPlanesMut { planes: AudioPlaneStorageMut::Stack(ArrayVec::new()) }
-        }
-        else {
+        } else {
             AudioPlanesMut { planes: AudioPlaneStorageMut::Heap(Vec::with_capacity(n_planes)) }
         }
     }
@@ -303,7 +302,7 @@ impl<S: Sample> AudioBuffer<S> {
         assert!(n_samples <= (usize::MAX / mem::size_of::<S>()) as u64, "duration too large");
 
         // Allocate sample buffer and default initialize all samples to silence.
-        let buf = vec![S::MID; n_samples as usize];
+        let buf = alloc::vec![S::MID; n_samples as usize];
 
         AudioBuffer { buf, spec, n_frames: 0, n_capacity: duration as usize }
     }
@@ -616,8 +615,7 @@ impl<S: Sample> Signal<S> for AudioBuffer<S> {
             let (a, b) = self.buf.split_at_mut(second_idx);
 
             (&mut a[first_idx..first_idx + self.n_frames], &mut b[..self.n_frames])
-        }
-        else {
+        } else {
             let (a, b) = self.buf.split_at_mut(first_idx);
 
             (&mut b[..self.n_frames], &mut a[second_idx..second_idx + self.n_frames])
@@ -700,8 +698,7 @@ impl<S: Sample> Signal<S> for AudioBuffer<S> {
     fn shift(&mut self, shift: usize) {
         if shift >= self.n_frames {
             self.clear();
-        }
-        else if shift > 0 {
+        } else if shift > 0 {
             // Shift the samples down in each plane.
             for plane in self.buf.chunks_mut(self.n_capacity) {
                 plane.copy_within(shift..self.n_frames, 0);

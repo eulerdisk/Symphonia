@@ -7,11 +7,14 @@
 
 //! The `meta` module defines basic metadata elements, and management structures.
 
-use std::borrow::Cow;
-use std::collections::VecDeque;
-use std::convert::From;
-use std::fmt;
-use std::num::NonZeroU32;
+use alloc::borrow::Cow;
+use alloc::boxed::Box;
+use alloc::collections::VecDeque;
+use alloc::string::String;
+use alloc::vec::Vec;
+use core::convert::From;
+use core::fmt;
+use core::num::NonZeroU32;
 
 use crate::errors::Result;
 use crate::io::MediaSourceStream;
@@ -487,8 +490,7 @@ impl Metadata<'_> {
     pub fn pop(&mut self) -> Option<MetadataRevision> {
         if self.revisions.len() > 1 {
             self.revisions.pop_front()
-        }
-        else {
+        } else {
             None
         }
     }

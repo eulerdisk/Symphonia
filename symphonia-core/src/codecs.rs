@@ -8,9 +8,11 @@
 //! The `codec` module provides the traits and support structures necessary to implement audio codec
 //! decoders.
 
-use std::collections::HashMap;
-use std::default::Default;
-use std::fmt;
+use alloc::boxed::Box;
+use alloc::collections::BTreeMap;
+// use alloc::collections::HashMap;
+use core::default::Default;
+use core::fmt;
 
 use crate::audio::{AudioBufferRef, Channels, Layout};
 use crate::errors::{unsupported_error, Result};
@@ -37,14 +39,11 @@ pub const fn decl_codec_type(cc: &[u8]) -> CodecType {
         //  b'A'..=b'Z' maps to 37..=62
         if cc.is_ascii_digit() {
             1 + (cc - b'0') as u32
-        }
-        else if cc.is_ascii_lowercase() {
+        } else if cc.is_ascii_lowercase() {
             11 + (cc - b'a') as u32
-        }
-        else if cc.is_ascii_uppercase() {
+        } else if cc.is_ascii_uppercase() {
             37 + (cc - b'A') as u32
-        }
-        else {
+        } else {
             0
         }
     }
@@ -522,13 +521,13 @@ pub struct CodecDescriptor {
 /// A `CodecRegistry` allows the registration of codecs, and provides a method to instantiate a
 /// `Decoder` given a `CodecParameters` object.
 pub struct CodecRegistry {
-    codecs: HashMap<CodecType, CodecDescriptor>,
+    codecs: BTreeMap<CodecType, CodecDescriptor>,
 }
 
 impl CodecRegistry {
     /// Instantiate a new `CodecRegistry`.
     pub fn new() -> Self {
-        CodecRegistry { codecs: HashMap::new() }
+        CodecRegistry { codecs: BTreeMap::new() }
     }
 
     /// Gets the `CodecDescriptor` for a registered codec.
@@ -561,8 +560,7 @@ impl CodecRegistry {
     ) -> Result<Box<dyn Decoder>> {
         if let Some(descriptor) = self.codecs.get(&params.codec) {
             Ok((descriptor.inst_func)(params, options)?)
-        }
-        else {
+        } else {
             unsupported_error("core (codec):unsupported codec")
         }
     }

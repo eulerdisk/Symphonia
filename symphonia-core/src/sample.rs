@@ -7,7 +7,7 @@
 
 //! The `sample` module defines the core audio sample trait and any non-primitive sample data types.
 
-use std::fmt;
+use core::fmt;
 
 use crate::util::clamp::{clamp_f32, clamp_f64, clamp_i24, clamp_u24};
 
@@ -257,8 +257,7 @@ impl i24 {
         if cfg!(target_endian = "little") {
             // In little-endian the MSB is the last byte. Drop it.
             [b[0], b[1], b[2]]
-        }
-        else {
+        } else {
             // In big-endian the MSB is the first byte. Drop it.
             [b[1], b[2], b[3]]
         }
@@ -431,8 +430,7 @@ impl u24 {
         if cfg!(target_endian = "little") {
             // In little-endian the MSB is the last byte. Drop it.
             [b[0], b[1], b[2]]
-        }
-        else {
+        } else {
             // In big-endian the MSB is the first byte. Drop it.
             [b[1], b[2], b[3]]
         }
